@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pip · Desktop companion</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="cat.js" defer></script><script src="theme.js" defer></script>
+  <script src="history.js" defer></script><script src="panel.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-icon"><img src="pip.png" alt=""></span><span id="name">Pip</span></div>
+    <label class="mode"><span class="mode-dot"></span><select id="mode" aria-label="Assistant mode"><option value="">No AI</option></select></label>
+  </header>
+  <nav aria-label="Main">
+    <button type="button" data-view="chat" aria-current="page">Chat</button>
+    <button type="button" data-view="tools">Tools <span id="tool-count"></span></button>
+    <button type="button" data-view="settings">Settings</button>
+  </nav>
+  <aside id="notice" hidden><span id="notice-text"></span><button type="button" id="ack" aria-label="Dismiss alert">×</button></aside>
+  <main>
+    <section id="chat" class="view">
+      <div id="history-bar" class="history-bar" hidden>
+        <div class="chat-toolbar">
+          <button type="button" id="history-open" class="secondary" aria-haspopup="dialog">☰ <span>Chats</span></button>
+          <span id="active-chat-title" class="active-chat-title"></span>
+          <button type="button" id="new-chat" class="secondary">New chat</button>
+        </div>
+        <div class="chat-management" aria-label="Current conversation actions">
+          <button type="button" id="rename-chat" class="quiet">Rename</button>
+          <button type="button" id="export-chat" class="quiet">Export</button>
+          <button type="button" id="delete-chat" class="quiet">Delete</button>
+        </div>
+      </div>
+      <dialog id="history-drawer" aria-labelledby="history-heading">
+        <div class="history-heading">
+          <h2 id="history-heading">Conversations</h2>
+          <button type="button" id="history-close" class="quiet" aria-label="Close conversations">×</button>
+        </div>
+        <button type="button" id="history-new" class="primary">New chat</button>
+        <label class="sr" for="history-search">Search conversations</label>
+        <input id="history-search" type="search" placeholder="Search titles and messages" autocomplete="off">
+        <p id="history-count" class="muted" role="status"></p>
+        <nav id="history-list" aria-label="Saved conversations"></nav>
+      </dialog>
+      <form id="rename-chat-form" class="history-bar rename-bar" hidden>
+        <label for="chat-title" class="sr">Conversation name</label>
+        <input id="chat-title" maxlength="80" required>
+        <button type="submit" class="secondary" id="save-chat-title">Save</button>
+        <button type="button" class="quiet" id="cancel-chat-title">Cancel</button>
+      </form>
+      <div id="transcript" class="transcript" role="log" aria-label="Messages" tabindex="0">
+        <div id="welcome" class="welcome">
+          <div class="portrait"><canvas width="328" height="300" aria-hidden="true"></canvas></div>
+          <h1 id="welcome-title">What’s on your list?</h1>
+          <p id="welcome-text">Set a timer, save a note, or plan your day. Your offline tools are ready.</p>
+          <div class="quick">
+            <button type="button" data-shortcut="timer 10m">10-minute timer</button>
+            <button type="button" data-shortcut="agenda">Show agenda</button>
+            <button type="button" data-go="tools">Explore tools</button>
+          </div>
+        </div>
+        <div id="messages"></div>
+      </div>
+      <div class="compose">
+        <p id="chat-error" class="error" role="alert" hidden></p>
+        <p id="chat-status" class="chat-status" role="status" hidden></p>
+        <form id="composer">
+          <label class="sr" for="prompt">Message or command</label>
+          <textarea id="prompt" rows="2" maxlength="20000" placeholder="Try /remind in 20m | Take a break"></textarea>
+          <button type="submit" class="primary" id="send">Send <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="compose-foot"><span id="compose-hint">Your commands run on this PC.</span><button id="stop" type="button" class="quiet" hidden>Stop</button><button id="retry" type="button" class="quiet" hidden>Retry</button><button id="pet-button" type="button" class="quiet">Pet Pip</button></div>
+        <div class="pet-actions" aria-label="Companion actions">
+          <button type="button" id="pet-play" class="quiet">Play</button>
+          <button type="button" id="pet-treat" class="quiet">Give a treat</button>
+          <button type="button" id="pet-feed" class="quiet">Give food</button>
+          <button type="button" id="pet-medicine" class="quiet" disabled>Give medicine</button>
+          <button type="button" id="pet-wave" class="quiet">Wave</button>
+          <button type="button" id="pet-rest" class="quiet">Nap</button>
+          <span id="pet-condition"></span>
+          <span id="pet-status" role="status"></span>
+        </div>
+      </div>
+    </section>
+    <section id="tools" class="view scroll" hidden>
+      <div class="page-heading"><h1>Offline tools</h1><p>Plan your day and run quick actions on this PC.</p></div>
+      <section class="upcoming" id="upcoming" aria-labelledby="upcoming-heading" hidden>
+        <div class="row"><h2 id="upcoming-heading">Up next</h2><button id="show-alerts" type="button" class="quiet">Recent alerts</button></div>
+        <ul id="due-list"></ul>
+      </section>
+      <label class="sr" for="tool-search">Search offline tools</label>
+      <input id="tool-search" type="search" placeholder="Search tools, e.g. reminders">
+      <p id="tool-search-error" class="error" role="status" hidden></p>
+      <div id="categories" class="categories" role="group" aria-label="Tool categories"></div>
+      <article id="selected-tool" class="tool-detail" hidden>
+        <div class="row"><h2 id="tool-title"></h2><button id="close-tool" class="quiet" type="button">Close</button></div>
+        <form id="tool-form">
+          <label id="argument-label" for="tool-argument"></label>
+          <textarea id="tool-argument" rows="2" maxlength="100000"></textarea>
+          <button id="run-tool" type="submit" class="primary">Run tool</button>
+        </form>
+        <pre id="tool-result" class="result" role="status" tabindex="0" hidden></pre>
+        <button type="button" id="copy-result" class="quiet" hidden>Copy result</button>
+        <p id="tool-action-status" class="error" role="status" hidden></p>
+      </article>
+      <div id="tool-grid" class="tool-grid"></div>
+    </section>
+    <section id="settings" class="view scroll" hidden>
+      <div class="page-heading"><h1>Settings</h1><p>Manage your cat and choose where AI requests go.</p></div>
+      <article class="settings-card">
+        <h2>Companion</h2>
+        <form id="preferences">
+          <label class="field">Cat’s name<input id="cat-name" maxlength="30" required></label>
+          <label class="check"><input id="reduced" type="checkbox"> Reduce animations</label>
+          <label class="check"><input id="login" type="checkbox"> Start on Windows sign-in</label>
+          <label class="field" for="auto-nap">Automatic nap when idle
+            <select id="auto-nap">
+              <option value="0">Never</option>
+              <option value="30">After 30 seconds</option>
+              <option value="80" selected>After 1 minute 20 seconds</option>
+              <option value="180">After 3 minutes</option>
+              <option value="300">After 5 minutes</option>
+            </select>
+          </label>
+          <button type="submit" class="secondary">Save preferences</button>
+        </form>
+      </article>
+      <article class="settings-card" aria-labelledby="appearance-heading">
+        <h2 id="appearance-heading">Appearance</h2>
+        <form id="appearance-form">
+          <div class="appearance-layout">
+            <div>
+              <label class="field" for="theme-choice">Interface theme
+                <select id="theme-choice"></select>
+              </label>
+              <div class="accent-row">
+                <label class="field" for="theme-color">Accent color
+                  <input id="theme-color" type="color" value="#d2e8b8">
+                </label>
+                <button class="quiet" id="theme-color-reset" type="button">Reset color</button>
+              </div>
+              <label class="field" for="breed-choice">Cat breed
+                <select id="breed-choice"></select>
+              </label>
+            </div>
+            <figure class="breed-preview">
+              <canvas width="328" height="300" aria-hidden="true"></canvas>
+              <figcaption id="breed-description"></figcaption>
+            </figure>
+          </div>
+          <label class="check"><input id="cat-on-top" type="checkbox" checked> Keep the cat above other windows</label>
+          <div class="actions">
+            <button class="primary" type="submit">Save appearance</button>
+            <button class="quiet" id="cat-position-reset" type="button">Reset cat position</button>
+          </div>
+        </form>
+        <p class="settings-status" id="appearance-status" role="status"></p>
+      </article>
+      <article class="settings-card" aria-labelledby="chatgpt-heading">
+        <h2 id="chatgpt-heading">ChatGPT account</h2>
+        <p class="muted">Connect an eligible ChatGPT plan in your browser and use it in Pip without an API key.</p>
+        <p id="account-status" role="status" class="settings-status">Checking for a saved connection…</p>
+        <div class="actions">
+          <button type="button" class="primary" id="account-connect">Continue with ChatGPT</button>
+          <button type="button" class="quiet" id="account-cancel" hidden>Cancel sign-in</button>
+          <button type="button" class="quiet" id="account-usage" hidden>Manage usage</button>
+          <button type="button" class="quiet" id="account-disconnect" hidden>Disconnect</button>
+        </div>
+        <div id="account-tools" hidden>
+          <label class="field" for="account-model">ChatGPT model
+            <select id="account-model"><option value="">Load models</option></select>
+          </label>
+          <button type="button" class="secondary" id="account-load">Load models</button>
+          <button type="button" class="secondary" id="account-use" disabled>Use ChatGPT account</button>
+        </div>
+        <p id="account-error" class="error" role="alert" hidden></p>
+      </article>
+      <article class="settings-card">
+        <div class="row"><h2>AI connections</h2><button id="add-profile" class="secondary" type="button">Add connection</button></div>
+        <div id="profile-list"></div>
+        <form id="profile-form" hidden>
+          <h3 id="profile-title">New connection</h3>
+          <div class="form-grid">
+            <label class="field">Provider or agent<select id="provider"></select></label>
+            <label class="field">Profile name<input id="profile-name" maxlength="80" required></label>
+          </div>
+          <div id="api-fields">
+            <label class="field">Full API endpoint<input id="endpoint" type="url" spellcheck="false" maxlength="1800"></label>
+            <div class="form-grid">
+              <label class="field">Protocol<select id="protocol"><option value="chat">OpenAI Chat</option><option value="messages">Anthropic Messages</option></select></label>
+              <label class="field">Authentication<select id="auth"><option value="bearer">Bearer token</option><option value="x-api-key">x-api-key header</option><option value="none">None</option></select></label>
+            </div>
+            <label class="field" id="key-row">API key<input id="key" type="password" autocomplete="off" maxlength="8192"></label>
+            <label class="check" id="clear-row" hidden><input id="clear-key" type="checkbox"> Remove the saved key</label>
+            <label class="check"><input id="stream" type="checkbox" checked> Stream replies</label>
+          </div>
+          <div id="cli-fields" hidden>
+            <p class="muted" id="cli-auth-note">Uses the CLI’s existing sign-in. The CLI may connect to its provider over the internet.</p>
+            <label class="field">Installed executable<input id="command" spellcheck="false" placeholder="Detected from PATH if blank"></label>
+            <button id="choose-exe" type="button" class="quiet">Choose .exe</button>
+          </div>
+          <label class="field"><span id="model-label">Model ID</span><input id="model" spellcheck="false" maxlength="200" placeholder="Enter an ID from your provider"></label>
+          <div class="actions">
+            <button type="submit" class="primary">Save connection</button>
+            <button id="cancel-profile" type="button" class="quiet">Cancel</button>
+          </div>
+        </form>
+        <p id="settings-status" role="status" class="settings-status"></p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

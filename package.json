@@ -1,0 +1,47 @@
+{
+  "name": "pip-desktop",
+  "version": "1.0.4",
+  "description": "A desktop cat with offline tools and bring-your-own AI.",
+  "author": "Pip Desktop",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && electron .",
+    "test": "tsc && node --test tests/*.test.cjs",
+    "test:windows": "tsc && node tests/windows-smoke.cjs",
+    "package": "tsc && powershell -NoProfile -File installer/build.ps1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/proper-lockfile": "4.1.4",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "typescript": "5.9.3"
+  },
+  "build": {
+    "appId": "app.pip.desktop",
+    "productName": "Pip",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "ui/**",
+      "src/vendor/siwc/LICENSE",
+      "src/vendor/siwc/THIRD_PARTY_NOTICES.md",
+      "package.json",
+      "README.md"
+    ],
+    "win": {
+      "target": "dir",
+      "signAndEditExecutable": false,
+      "icon": "ui/pip.ico"
+    }
+  },
+  "dependencies": {
+    "jose": "6.2.12",
+    "openai": "7.21.0",
+    "proper-lockfile": "4.1.2"
+  }
+}

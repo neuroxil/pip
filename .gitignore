@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+coverage/
+smoke-*/
+.env
+.env.*
+*.log
+*.exe
+*.zip
+state.json
+state-recovery-*.json
+chatgpt-account/

@@ -1,0 +1,5 @@
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+button { padding: 0; margin: 0; border: 0; background: transparent; width: 164px; height: 150px; cursor: grab; touch-action: none; -webkit-user-select: none; }
+button:active { cursor: grabbing; }
+button:focus-visible { outline: 2px dashed #ffe0a4; outline-offset: -12px; border-radius: 46%; }
+canvas { width: 164px; height: 150px; pointer-events: none; }
